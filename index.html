@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music player</title>
+    <link rel="stylesheet" 
+        href=
+"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/css/all.min.css">
+    <style>
+           @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+           
+        *{
+            margin: 0;
+            padding: 0;
+            font-family: "Poppins", sans-serif;
+            font-weight: 600;
+        }
+
+        body{
+            background: #1e1e1e;
+            height: 100vh;
+        }
+        
+        header{
+
+            position: fixed;
+             top: 0;
+             left: 0;
+             width: 100%;
+             background-color: #1d1c1c;
+             height: 55px;
+              z-index: 1000;
+              display: flex;
+              align-items: center;
+               box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+              
+
+        }
+        
+        header nav{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 5px 20px;
+            
+
+            
+           
+           
+           
+        }
+header nav img{
+    width: 100px;
+    height: auto;
+    display: block;
+}
+
+
+header nav button{
+    width: 60px;
+    padding: 3px;
+    border-radius: 7px;
+    border: 0;
+    outline: 0;
+    background: rgb(16, 97, 145);
+    color: white;
+    cursor: pointer;
+   
+    
+}
+
+        .wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 7%;
+        }
+
+        @media screen and (max-width:500px) {
+            
+        .wrapper{
+    margin-top: 90px;
+    padding-bottom:120px;
+}
+
+.musicCard{
+    width:80%;
+}
+
+.controls{
+    width:90%;
+}
+        }
+        .musicCard{
+            position: relative;
+            width: 200px;
+           padding: 20px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        background: #1e1e1e;
+        border-radius: 9px;
+        transition: all 0.4s;
+        cursor: pointer;
+        
+        }
+        .musicCard:hover{
+            transform: scale(1.04);
+        }
+        .musicCard img{
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+           border-radius: 9px;
+        }
+        .musicCard h2 {
+            color: white;
+            text-align: center;
+           margin: 15px 0 5px; font-size: 1.2rem;
+
+        }
+
+        .musicCard h4{
+           color: #888; margin-bottom: 20px;
+           text-align: center;
+
+        }
+
+      
+      .playButton {
+        position: absolute;
+        top: 30px;
+        right: 30px;
+        
+     display: none;
+    width:45px;
+    height:45px;
+    border:none;
+    border-radius:50%;
+    background:rgb(16,97,145);
+    color:white;
+    cursor:pointer;
+    font-size:18px;
+  
+      }
+
+      .musicCard:hover .playButton{
+        display: block;
+        
+      }
+        
+      .controls {
+        width:70%;
+    height:80px;
+ background: #1e1e1e;
+ opacity: 0.7;
+ box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    
+    border-radius:10px;
+    padding:10px;
+      }
+      .rangeinput{
+    width:80%;
+}
+
+.rangeinput input{
+    width:100%;
+    cursor:pointer;
+    margin-top: 2%;
+}
+
+.controls button{
+    width: 35px;
+    height: 35px;
+    background: rgb(16, 97, 145);
+    margin: 4px;
+    border:none;
+    border-radius:50%;
+    cursor:pointer;
+    font-size:18px;
+    color: white;
+}
+
+.rangeinput .duration{
+    display: flex;
+    justify-content: space-between;
+    color: white;
+    font-size: 11px;
+}
+        
+    </style>
+</head>
+<body>
+
+
+    <header>
+
+        <nav>
+            <img src="images/looper.png" alt="">
+
+            <div style="display: flex; gap: 10px;">
+
+                 <button>Login</button>
+            <button>Sign Up</button>
+            </div>
+
+           
+
+        </nav>
+        
+    </header>
+
+    <div class="wrapper" id="musicWrapper">
+
+    </div>
+
+    <div class="controls">
+        <div class="rangeinput">
+
+           <input type="range" id="progress" min="0" max="100" value="0">
+            <div class="duration">
+                <!-- <p>0:00</p> -->
+                <p id="Songduration">3:43</p>
+            </div>
+        </div>
+    
+        <div>
+            <button onclick="prev()">⏮</button>
+        <button id="playpausestate" >▶</button>
+        <button onclick="next()">⏭</button>
+        </div>
+        
+        
+    </div>
+
+    
+    
+ 
+
+    <script>
+        const songs = [
+
+        {
+        id:1,
+        title:"One Call Away",
+        artist:"Arjan Dhillon",
+        duration:"2:20",
+        cover:"images/arjan.png",
+        audio:"audio/One Call Away - Arjan Dhillon.mp3",
+
+    },
+   
+
+    {
+        id:2,
+        title:"Level N Graphs",
+        artist:"Navaan Sandhu",
+        duration:"4:22",
+        cover:"images/Level.jpg",
+        audio:"audio/Levels N Graphs - Navaan Sandhu.mp3",
+
+    },
+
+    {
+        id:3,
+        title:"52 Bars",
+        artist:"Karan aujla",
+        duration:"3:34",
+        cover:"images/52bar.jpg",
+        audio:"audio/52 Bars.mp3",
+
+    },
+
+
+    {
+        id:4,
+        title:"Reshmi Rumal",
+        artist:"Arjan Dhillon",
+        duration:"4:38",
+        cover:"images/reshmi.jpg",
+        audio:"audio/Reshmi Rumal - Arjan Dhillon.mp3",
+
+    },
+    {
+        id:5,
+        title:"Itna Pyaar Krunga",
+        artist:"Babbu Maan",
+        duration:"4:16",
+        cover:"images/itnapyar.jpg",
+        audio:"audio/Itna Pyaar Karunga - Babbu Maan.mp3",
+
+    },
+     {
+        id:6,
+        title:"Antidote",
+        artist:"Karan Aujla",
+        duration:"3:07",
+        cover:"images/antidote.jpg",
+        audio:"audio/Antidote.mp3",
+
+    },
+
+    {
+        id:7,
+        title:"Jackpot",
+        artist:"Chemma Y",
+        duration:"2:56",
+        cover:"images/chemma.jpg",
+        audio:"audio/Jackpot - Cheema Y.mp3",
+
+    },
+
+    {
+        id:8,
+        title:"Counting Gems",
+        artist:"Arjan Dhillon",
+        duration:"3:52",
+        cover:"images/arjan.png",
+        audio:"audio/Counting Gems.mp3",
+
+    },
+    {
+        id:9,
+        title:"Together",
+        artist:"Shubh",
+        duration:"2:49",
+        cover:"images/shubh.jpg",
+        audio:"audio/Together - Shubh.mp3",
+
+    },
+    {
+        id:10,
+        title:"Wang",
+        artist:"Sukha",
+        duration:"2:22",
+        cover:"images/sukha.jpg",
+        audio:"audio/WANG - Sukha.mp3",
+
+    },
+]
+
+
+let musicWrapper = document.getElementById("musicWrapper");
+
+let currentAudio = new Audio;
+
+let Songduration = document.getElementById("Songduration");
+let progress = document.getElementById("progress");
+
+let songState = "";
+
+
+function getSongs() {
+
+    songs.forEach((data) => {
+        musicWrapper.innerHTML += `<div class="musicCard" id="musicCards">
+        <img src="${data.cover}" alt="">
+
+         <h2>${data.title}</h2>
+        <h4>${data.artist}</h4>
+          <button onclick="playaudio('${data.audio}' , this)" id="playbtn" class = "playButton" >▶</button>
+       
+    </div>` 
+
+
+    })
+
+
+}
+
+getSongs();
+
+let isPlaying = false;
+let currentSong = "";
+let currentbtn = null;
+
+
+
+
+let currentSongState = 0;
+
+
+
+
+ 
+
+let playpausestate = document.getElementById("playpausestate");
+
+
+
+
+
+
+
+
+function playaudio(songpath, btn){
+ 
+
+    currentSongState = songs.findIndex(
+    song => song.audio === songpath
+);
+
+    
+
+    // Naya song
+    if(currentSong !== songpath){
+
+        // Purana card reset
+        if(currentbtn){
+            currentbtn.textContent = "▶";
+        }
+
+        currentAudio.src = songpath;
+        currentSong = songpath;
+
+      
+
+        
+
+
+   
+        
+
+        currentAudio.play();
+
+        btn.textContent = "⏸";
+        playpausestate.textContent = "⏸";
+
+        currentbtn = btn;
+        isPlaying = true;
+
+        return;
+    }
+
+
+   
+
+    // Same song pause/play
+    if(isPlaying){
+
+        currentAudio.pause();
+
+        btn.textContent = "▶";
+        playpausestate.textContent = "▶";
+
+        isPlaying = false;
+
+    }else{
+
+        currentAudio.play();
+
+        btn.textContent = "⏸";
+        playpausestate.textContent = "⏸";
+
+        isPlaying = true;
+    }
+}
+
+
+function next(){
+    if(currentSongState < songs.length-1){
+        currentSongState++
+
+        currentAudio.src = songs[currentSongState].audio;
+        currentSong = songs[currentSongState].audio
+        
+        
+        currentAudio.play();
+
+        playpausestate.textContent = "⏸";
+        isPlaying = true;
+    }
+    duration();
+}
+
+
+function  prev(){
+    if(currentSongState > 0){
+
+        currentSongState--;
+
+        currentAudio.src = songs[currentSongState].audio;
+        currentSong = songs[currentSongState].audio
+        currentAudio.play();
+
+        playpausestate.textContent = "⏸";
+        isPlaying = true;
+
+    }
+    duration()
+}
+
+playpausestate.addEventListener(('click') , function() {
+
+
+    if(currentSong){
+
+        if(isPlaying){
+           
+        currentAudio.pause();
+        playpausestate.textContent = "▶"
+        isPlaying =false;
+        
+        
+    }else{
+        currentAudio.play()
+        playpausestate.textContent = "⏸"
+        isPlaying = true;
+        
+        
+    }
+
+    }  else{
+        currentAudio.src = songs[0].audio;
+        currentSong = songs[0].audio;
+
+        currentAudio.play();
+
+        playpausestate.textContent = "⏸"
+        isPlaying = true;
+
+
+    }
+
+    duration();
+    
+}) 
+
+
+
+function duration() {
+    songState = songs[currentSongState].duration;
+   Songduration.textContent = songState;
+}
+    
+
+    
+
+// Slider auto move hoga song ke saath
+currentAudio.addEventListener("timeupdate", () => {
+
+    if(currentAudio.duration){
+        
+        let progressValue = 
+        (currentAudio.currentTime / currentAudio.duration) * 100;
+
+        progress.value = progressValue;
+    }
+
+});
+
+
+// User slider move kare to song seek hoga
+progress.addEventListener("input", ()=>{
+
+    if(currentAudio.duration){
+
+        currentAudio.currentTime =
+        (progress.value / 100) * currentAudio.duration;
+
+    }
+
+});
+    
+
+    
+
+    
+
+
+
+
+
+
+
+    </script>
+
+
+
+</body>
+</html>
